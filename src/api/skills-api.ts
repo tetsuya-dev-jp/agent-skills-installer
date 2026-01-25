@@ -30,7 +30,7 @@ export async function fetchAllSkills(sort?: SortOption): Promise<Skill[]> {
  */
 export async function fetchSkillsPage(
   sort?: SortOption,
-  page: number = 1
+  page: number = 1,
 ): Promise<SkillsApiResponse> {
   const url = buildUrl(sort, page);
   const response = await fetchWithRetry(url);

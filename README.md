@@ -59,27 +59,27 @@ agent-skills-installer --list-agents
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
+| Option              | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
 | `-s, --sort <type>` | Sort order: `all-time`, `trending`, `hot` (default: `all-time`) |
-| `-g, --global` | Install skills globally |
-| `--search <query>` | Search skills by keyword |
-| `--skills <list>` | Comma-separated list of skills (owner/repo format) |
-| `--agents <list>` | Comma-separated list of agents |
-| `-y, --yes` | Skip confirmation prompt (required in non-interactive mode) |
-| `--list-agents` | List available agents |
-| `-h, --help` | Display help |
-| `-V, --version` | Display version |
+| `-g, --global`      | Install skills globally                                         |
+| `--search <query>`  | Search skills by keyword                                        |
+| `--skills <list>`   | Comma-separated list of skills (owner/repo format)              |
+| `--agents <list>`   | Comma-separated list of agents                                  |
+| `-y, --yes`         | Skip confirmation prompt (required in non-interactive mode)     |
+| `--list-agents`     | List available agents                                           |
+| `-h, --help`        | Display help                                                    |
+| `-V, --version`     | Display version                                                 |
 
 ## Exit Codes
 
-| Code | Description |
-|------|-------------|
-| 0 | Success |
-| 1 | Partial failure (some installations failed) |
-| 2 | All installations failed |
-| 3 | Argument error (missing required options) |
-| 4 | Network/API error |
+| Code | Description                                 |
+| ---- | ------------------------------------------- |
+| 0    | Success                                     |
+| 1    | Partial failure (some installations failed) |
+| 2    | All installations failed                    |
+| 3    | Argument error (missing required options)   |
+| 4    | Network/API error                           |
 
 ## Network Requirements
 

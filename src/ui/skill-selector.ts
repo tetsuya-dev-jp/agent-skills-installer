@@ -41,11 +41,9 @@ export async function selectSkills(skills: Skill[]): Promise<Skill[] | null> {
 export async function confirmInstallation(
   skills: (Skill | string)[],
   agents: string[],
-  isGlobal: boolean
+  isGlobal: boolean,
 ): Promise<boolean | null> {
-  const skillNames = skills
-    .map((s) => (typeof s === 'string' ? s : s.name))
-    .join(', ');
+  const skillNames = skills.map((s) => (typeof s === 'string' ? s : s.name)).join(', ');
   const agentNames = agents.join(', ');
 
   const summary = [

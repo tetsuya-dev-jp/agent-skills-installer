@@ -34,37 +34,29 @@ describe('CLI', () => {
 
   describe('non-interactive mode', () => {
     it('should exit with code 3 when --skills is missing', async () => {
-      const result = await execa(
-        'node',
-        [CLI_PATH, '--agents', 'claude-code', '--yes'],
-        {
-          reject: false,
-          env: {
-            ...process.env,
-            // Force non-TTY
-            FORCE_COLOR: '0',
-          },
-          stdin: 'pipe',
-        }
-      );
+      const result = await execa('node', [CLI_PATH, '--agents', 'claude-code', '--yes'], {
+        reject: false,
+        env: {
+          ...process.env,
+          // Force non-TTY
+          FORCE_COLOR: '0',
+        },
+        stdin: 'pipe',
+      });
 
       // Close stdin to simulate non-TTY
       expect(result.exitCode).toBe(3);
     });
 
     it('should exit with code 3 when --agents is missing', async () => {
-      const result = await execa(
-        'node',
-        [CLI_PATH, '--skills', 'owner/repo', '--yes'],
-        {
-          reject: false,
-          env: {
-            ...process.env,
-            FORCE_COLOR: '0',
-          },
-          stdin: 'pipe',
-        }
-      );
+      const result = await execa('node', [CLI_PATH, '--skills', 'owner/repo', '--yes'], {
+        reject: false,
+        env: {
+          ...process.env,
+          FORCE_COLOR: '0',
+        },
+        stdin: 'pipe',
+      });
 
       expect(result.exitCode).toBe(3);
     });
@@ -80,7 +72,7 @@ describe('CLI', () => {
             FORCE_COLOR: '0',
           },
           stdin: 'pipe',
-        }
+        },
       );
 
       expect(result.exitCode).toBe(3);

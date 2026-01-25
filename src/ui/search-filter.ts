@@ -28,7 +28,7 @@ export function filterSkills(skills: Skill[], query: string): Skill[] {
  * - Filter locally
  */
 export async function searchAndSelectSkills(
-  skills: Skill[]
+  skills: Skill[],
 ): Promise<{ filtered: Skill[]; query: string } | null> {
   const searchQuery = await p.text({
     message: 'Search skills (leave empty to show all)',

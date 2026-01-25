@@ -7,11 +7,7 @@ import { fetchAvailableAgents } from './api/agents.js';
 import { selectSkills, confirmInstallation } from './ui/skill-selector.js';
 import { selectAgents, selectInstallScope } from './ui/agent-selector.js';
 import { searchAndSelectSkills, filterSkills } from './ui/search-filter.js';
-import {
-  installSkills,
-  summarizeResults,
-  displayResults,
-} from './installer/skill-installer.js';
+import { installSkills, summarizeResults, displayResults } from './installer/skill-installer.js';
 import type { Skill, SortOption } from './types/index.js';
 
 const version = '1.0.0';
@@ -131,9 +127,7 @@ async function runNonInteractiveMode(options: {
 }): Promise<number> {
   // Require --yes for non-interactive mode
   if (!options.yes) {
-    console.error(
-      chalk.red('Error: --yes is required in non-interactive mode')
-    );
+    console.error(chalk.red('Error: --yes is required in non-interactive mode'));
     return EXIT_CODES.ARGUMENT_ERROR;
   }
 
@@ -213,9 +207,7 @@ program
       // Required options check
       if (!skills || !agents || !yes) {
         console.error(
-          chalk.red(
-            'Error: In non-interactive mode, --skills, --agents, and --yes are required'
-          )
+          chalk.red('Error: In non-interactive mode, --skills, --agents, and --yes are required'),
         );
         process.exit(EXIT_CODES.ARGUMENT_ERROR);
       }

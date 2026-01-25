@@ -32,9 +32,7 @@ describe('fetchWithRetry', () => {
 
     vi.spyOn(global, 'fetch').mockResolvedValueOnce(mockResponse);
 
-    await expect(fetchWithRetry('https://example.com/api')).rejects.toThrow(
-      'HTTP 404: Not Found'
-    );
+    await expect(fetchWithRetry('https://example.com/api')).rejects.toThrow('HTTP 404: Not Found');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -74,15 +72,15 @@ describe('fetchWithRetry', () => {
         new Response('Server Error', {
           status: 500,
           statusText: 'Internal Server Error',
-        })
-      )
+        }),
+      ),
     );
 
     await expect(
       fetchWithRetry('https://example.com/api', {
         retries: 2,
         retryDelay: 10, // short delay
-      })
+      }),
     ).rejects.toThrow('HTTP 500: Internal Server Error');
 
     expect(fetch).toHaveBeenCalledTimes(2);

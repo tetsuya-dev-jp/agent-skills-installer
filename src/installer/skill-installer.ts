@@ -13,7 +13,7 @@ import { getSkillName, getSkillSource } from '../utils/format.js';
 export async function installSkills(
   skills: (Skill | string)[],
   agents: string[],
-  isGlobal: boolean
+  isGlobal: boolean,
 ): Promise<InstallResult[]> {
   const results: InstallResult[] = [];
   const total = skills.length * agents.length;
@@ -48,11 +48,7 @@ export async function installSkills(
 /**
  * Install a single skill.
  */
-async function installSingleSkill(
-  source: string,
-  agent: string,
-  isGlobal: boolean
-): Promise<void> {
+async function installSingleSkill(source: string, agent: string, isGlobal: boolean): Promise<void> {
   const args = ['-y', `add-skill@${ADD_SKILL_VERSION}`, source, '-a', agent, '-y'];
   // First -y: skip npx confirmation
   // Last -y: skip add-skill confirmation

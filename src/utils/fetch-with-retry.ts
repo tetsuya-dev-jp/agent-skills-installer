@@ -7,10 +7,7 @@ import type { FetchOptions } from '../types/index.js';
  * - Exponential backoff
  * - Retry on 5xx only (no retry on 4xx)
  */
-export async function fetchWithRetry(
-  url: string,
-  options?: FetchOptions
-): Promise<Response> {
+export async function fetchWithRetry(url: string, options?: FetchOptions): Promise<Response> {
   const timeout = options?.timeout ?? API_TIMEOUT;
   const maxRetries = options?.retries ?? API_RETRIES;
   const baseDelay = options?.retryDelay ?? RETRY_DELAY;
