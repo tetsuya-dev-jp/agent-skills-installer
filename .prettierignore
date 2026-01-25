@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.husky/
+.git/
+package-lock.json
+AGENTS.md
