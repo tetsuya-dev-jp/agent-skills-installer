@@ -2,6 +2,14 @@
   "name": "agent-skills-installer",
   "version": "1.0.2",
   "description": "Browse and install skills from skills.sh interactively",
+  "homepage": "https://github.com/tetsuya-dev-jp/agent-skills-installer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tetsuya-dev-jp/agent-skills-installer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tetsuya-dev-jp/agent-skills-installer/issues"
+  },
   "type": "module",
   "bin": {
     "agent-skills-installer": "./dist/index.js"
@@ -30,11 +38,16 @@
   "keywords": [
     "cli",
     "skills",
+    "skills.sh",
+    "tui",
     "ai",
     "claude",
+    "claude-code",
     "cursor",
+    "codex",
     "agent",
-    "installer"
+    "installer",
+    "automation"
   ],
   "license": "MIT",
   "dependencies": {
