@@ -1,5 +1,7 @@
 # agent-skills-installer
 
+[English](README.md) | [日本語](README.ja.md)
+
 Browse and install skills from [skills.sh](https://skills.sh) interactively.
 
 ## Features
