@@ -91,6 +91,8 @@ agent-skills-installer --list-agents
 
 ## 開発
 
+Node.js 20.17 以上が必要です。
+
 ```bash
 # 依存関係をインストール
 npm install

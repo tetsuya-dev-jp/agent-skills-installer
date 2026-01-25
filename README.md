@@ -93,6 +93,8 @@ When using `--skills` and `--agents` options, the skills.sh API fetch is skipped
 
 ## Development
 
+Node.js >= 20.17 is required.
+
 ```bash
 # Install dependencies
 npm install
