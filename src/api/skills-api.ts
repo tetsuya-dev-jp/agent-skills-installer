@@ -2,192 +2,116 @@ import { SKILLS_API_BASE, MAX_PAGES } from '../constants.js';
 import { fetchWithRetry } from '../utils/fetch-with-retry.js';
 import type { Skill, SkillsApiResponse, SortOption } from '../types/index.js';
 
-const SKILLS_PAGE_SIZE = 50;
-const MAX_SKILLS = MAX_PAGES * SKILLS_PAGE_SIZE;
+const MAX_SKILLS = MAX_PAGES * 50;
 
 /**
  * Fetch all skills from skills.sh.
- * - Use the site HTML for trending/hot to match the web ordering
- * - API fallback for all-time and when HTML parsing yields no results
+ * - Use site HTML for trending/hot to match web ordering
+ * - API fallback for all-time or when HTML parsing fails
  */
 export async function fetchAllSkills(sort?: SortOption): Promise<Skill[]> {
   if (sort === 'trending' || sort === 'hot') {
     try {
-      const siteSkills = await fetchAllSkillsFromSite(sort);
-      if (siteSkills.length > 0) {
-        return siteSkills;
+      const skills = await fetchSkillsFromSite(sort);
+      if (skills.length > 0) {
+        return skills;
       }
     } catch {
-      // Fall back to API when the site fetch fails.
+      // Fall back to API
     }
   }
-
-  return fetchAllSkillsFromApi(sort);
+  return fetchSkillsFromApi(sort);
 }
 
-async function fetchAllSkillsFromApi(sort?: SortOption): Promise<Skill[]> {
-  const allSkills: Skill[] = [];
+async function fetchSkillsFromApi(sort?: SortOption): Promise<Skill[]> {
+  const skills: Skill[] = [];
   const seenIds = new Set<string>();
   let offset = 0;
-  let page = 0;
-  let hasMore = true;
 
-  while (hasMore && page < MAX_PAGES) {
-    const url = buildUrl(sort, offset);
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const url = buildApiUrl(sort, offset);
     const response = await fetchWithRetry(url);
     const data: SkillsApiResponse = await response.json();
 
-    if (data.skills.length === 0) {
-      break;
-    }
+    if (data.skills.length === 0) break;
 
-    let newCount = 0;
+    let added = 0;
     for (const skill of data.skills) {
       if (!seenIds.has(skill.id)) {
         seenIds.add(skill.id);
-        allSkills.push(skill);
-        newCount++;
+        skills.push(skill);
+        added++;
       }
     }
-    if (newCount === 0) {
-      break;
-    }
+
+    if (added === 0) break; // All duplicates, stop
+    if (!data.hasMore) break;
 
     offset += data.skills.length;
-    hasMore = data.hasMore;
-    page++;
   }
 
-  return allSkills;
+  return skills;
 }
 
-async function fetchAllSkillsFromSite(sort: 'trending' | 'hot'): Promise<Skill[]> {
-  const url = buildSiteUrl(sort);
+async function fetchSkillsFromSite(sort: 'trending' | 'hot'): Promise<Skill[]> {
+  const url = `${new URL(SKILLS_API_BASE).origin}/${sort}`;
   const response = await fetchWithRetry(url, { timeout: 5000, retries: 2 });
   const html = await response.text();
 
-  const listKey = sort === 'trending' ? 'trendingSkills' : 'trulyTrendingSkills';
-  const section = extractSkillsSection(html, listKey);
-  if (!section) {
-    return [];
-  }
+  const key = sort === 'trending' ? 'trendingSkills' : 'trulyTrendingSkills';
+  const section = extractJsonArray(html, key);
+  if (!section) return [];
 
-  const normalizedSection = section.replace(/\\"/g, '"');
   const skills: Skill[] = [];
-  const seenIds = new Set<string>();
-  const regex = /"source":"(.*?)","skillId":"(.*?)","name":"(.*?)","installs":(\d+)/g;
+  const regex = /"source":"([^"]+)","skillId":"([^"]+)","name":"([^"]+)","installs":(\d+)/g;
   let match;
 
-  while ((match = regex.exec(normalizedSection)) && skills.length < MAX_SKILLS) {
-    const [, source, id, name, installs] = match;
-    if (seenIds.has(id)) {
-      continue;
-    }
-    seenIds.add(id);
+  while ((match = regex.exec(section)) && skills.length < MAX_SKILLS) {
     skills.push({
-      id,
-      name,
-      installs: Number(installs),
-      topSource: source,
+      id: match[2],
+      name: match[3],
+      installs: Number(match[4]),
+      topSource: match[1],
     });
-  }
-
-  if (skills.length === 0) {
-    try {
-      const parsed = JSON.parse(`[${normalizedSection}]`) as Array<{
-        source?: string;
-        skillId?: string;
-        name?: string;
-        installs?: number;
-      }>;
-      for (const item of parsed) {
-        if (!item.skillId || !item.name || !item.source || typeof item.installs !== 'number') {
-          continue;
-        }
-        if (seenIds.has(item.skillId)) {
-          continue;
-        }
-        seenIds.add(item.skillId);
-        skills.push({
-          id: item.skillId,
-          name: item.name,
-          installs: item.installs,
-          topSource: item.source,
-        });
-        if (skills.length >= MAX_SKILLS) {
-          break;
-        }
-      }
-    } catch {
-      // Ignore parse errors and fall back to API.
-    }
   }
 
   return skills;
 }
 
 /**
- * Fetch a single page of skills from skills.sh API.
- * Uses offset-based pagination.
+ * Fetch a single page of skills from API.
  */
 export async function fetchSkillsPage(
   sort?: SortOption,
   offset: number = 0,
 ): Promise<SkillsApiResponse> {
-  const url = buildUrl(sort, offset);
+  const url = buildApiUrl(sort, offset);
   const response = await fetchWithRetry(url);
   return response.json();
 }
 
-/**
- * Build API URL.
- */
-function buildUrl(sort?: SortOption, offset?: number): string {
+function buildApiUrl(sort?: SortOption, offset?: number): string {
   const url = new URL(SKILLS_API_BASE);
-
-  if (sort === 'trending') {
-    url.searchParams.set('sort', 'trending');
-  } else if (sort === 'hot') {
-    url.searchParams.set('sort', 'hot');
+  if (sort === 'trending' || sort === 'hot') {
+    url.searchParams.set('sort', sort);
   }
-  // 'all-time' is the default, no param needed.
-
   if (offset && offset > 0) {
     url.searchParams.set('offset', String(offset));
   }
-
   return url.toString();
 }
 
-function buildSiteUrl(sort: 'trending' | 'hot'): string {
-  const base = new URL(SKILLS_API_BASE).origin;
-  return `${base}/${sort}`;
-}
+function extractJsonArray(html: string, key: string): string | null {
+  const start = html.indexOf(`\\"${key}\\":[`);
+  if (start === -1) return null;
 
-function extractSkillsSection(html: string, key: string): string | null {
-  const escapedKey = `\\"${key}\\":[`;
-  const plainKey = `"${key}":[`;
-  let startIndex = html.indexOf(escapedKey);
-  let startKey = escapedKey;
-  if (startIndex === -1) {
-    startIndex = html.indexOf(plainKey);
-    startKey = plainKey;
-  }
-  if (startIndex === -1) {
-    return null;
-  }
-
+  const arrayStart = start + key.length + 6; // Skip `\"key\":[`
   let depth = 1;
-  let index = startIndex + startKey.length;
-  for (; index < html.length; index++) {
-    const char = html[index];
-    if (char === '[') {
-      depth += 1;
-    } else if (char === ']') {
-      depth -= 1;
-      if (depth === 0) {
-        return html.slice(startIndex + startKey.length, index);
-      }
+
+  for (let i = arrayStart; i < html.length; i++) {
+    if (html[i] === '[') depth++;
+    else if (html[i] === ']' && --depth === 0) {
+      return html.slice(arrayStart, i).replace(/\\"/g, '"');
     }
   }
 
