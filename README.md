@@ -1,4 +1,4 @@
-# skills-installer
+# agent-skills-installer
 
 Browse and install skills from [skills.sh](https://skills.sh) interactively.
 
@@ -13,14 +13,14 @@ Browse and install skills from [skills.sh](https://skills.sh) interactively.
 ## Installation
 
 ```bash
-npx skills-installer
+npx agent-skills-installer
 ```
 
 Or install globally:
 
 ```bash
-npm install -g skills-installer
-skills-installer
+npm install -g agent-skills-installer
+agent-skills-installer
 ```
 
 ## Usage
@@ -29,20 +29,20 @@ skills-installer
 
 ```bash
 # Browse all skills (sorted by all-time installs)
-skills-installer
+agent-skills-installer
 
 # Browse trending skills
-skills-installer --sort trending
+agent-skills-installer --sort trending
 
 # Search for specific skills
-skills-installer --search react
+agent-skills-installer --search react
 ```
 
 ### Non-Interactive Mode (CI/Automation)
 
 ```bash
 # Install specific skills to specific agents
-skills-installer \
+agent-skills-installer \
   --skills vercel-labs/anti-slop,anthropics/claude-code-setup \
   --agents claude-code,cursor \
   --global \
@@ -52,7 +52,7 @@ skills-installer \
 ### List Available Agents
 
 ```bash
-skills-installer --list-agents
+agent-skills-installer --list-agents
 ```
 
 ## Options

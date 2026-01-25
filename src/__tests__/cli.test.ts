@@ -15,7 +15,7 @@ describe('CLI', () => {
       });
 
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain('skills-installer');
+      expect(result.stdout).toContain('agent-skills-installer');
       expect(result.stdout).toContain('--help');
       expect(result.stdout).toContain('--version');
     });

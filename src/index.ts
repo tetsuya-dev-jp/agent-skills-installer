@@ -31,7 +31,7 @@ async function runInteractiveMode(options: {
   search?: string;
   global?: boolean;
 }): Promise<number> {
-  p.intro(chalk.bgCyan.black(' skills-installer '));
+  p.intro(chalk.bgCyan.black(' agent-skills-installer '));
 
   try {
     // 1. スキル一覧を取得
@@ -137,7 +137,7 @@ async function runNonInteractiveMode(options: {
     return EXIT_CODES.ARGUMENT_ERROR;
   }
 
-  console.log(chalk.cyan('skills-installer (non-interactive mode)'));
+  console.log(chalk.cyan('agent-skills-installer (non-interactive mode)'));
   console.log(`Skills: ${options.skills.join(', ')}`);
   console.log(`Agents: ${options.agents.join(', ')}`);
   console.log(`Scope: ${options.global ? 'Global' : 'Project'}`);
@@ -181,7 +181,7 @@ async function listAgents(): Promise<number> {
 
 // CLI 定義
 program
-  .name('skills-installer')
+  .name('agent-skills-installer')
   .description('Browse and install skills from skills.sh interactively')
   .version(version)
   .option('-s, --sort <type>', 'Sort order: all-time, trending, hot', 'all-time')
@@ -234,7 +234,7 @@ program
     if (skills && agents) {
       // 確認がなければ対話的に確認
       if (!yes) {
-        p.intro(chalk.bgCyan.black(' skills-installer '));
+        p.intro(chalk.bgCyan.black(' agent-skills-installer '));
         const confirmed = await confirmInstallation(skills, agents, isGlobal);
         if (!confirmed) {
           p.cancel('Installation cancelled');
@@ -242,7 +242,7 @@ program
         }
       }
 
-      console.log(chalk.cyan('skills-installer'));
+      console.log(chalk.cyan('agent-skills-installer'));
       const results = await installSkills(skills, agents, isGlobal);
       displayResults(results);
       const { exitCode } = summarizeResults(results);
