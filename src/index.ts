@@ -250,4 +250,24 @@ program
     process.exit(exitCode);
   });
 
-program.parse();
+program.configureOutput({
+  writeOut: (str) => writeSync(1, str),
+  writeErr: (str) => writeSync(2, str),
+});
+
+// Avoid losing help/version output when stdout is piped.
+program.exitOverride();
+
+try {
+  program.parse();
+} catch (error) {
+  const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+  if (code === 'commander.helpDisplayed' || code === 'commander.version') {
+    process.exitCode = 0;
+  } else {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(message);
+    process.exitCode = 1;
+  }
+}
+import { writeSync } from 'node:fs';
