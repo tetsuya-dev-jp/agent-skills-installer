@@ -1,6 +1,6 @@
 {
   "name": "agent-skills-installer",
-  "version": "1.0.4",
+  "version": "1.0.3",
   "description": "Browse and install skills from skills.sh interactively",
   "homepage": "https://github.com/tetsuya-dev-jp/agent-skills-installer#readme",
   "repository": {
