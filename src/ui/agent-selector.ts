@@ -2,9 +2,9 @@ import * as p from '@clack/prompts';
 import { fetchAvailableAgents } from '../api/agents.js';
 
 /**
- * エージェント選択 UI
- * - fetchAvailableAgents() でエージェント一覧取得（api/agents.ts に集約）
- * - @clack/prompts の multiselect で複数選択
+ * Agent selection UI.
+ * - Load agents via fetchAvailableAgents() (centralized in api/agents.ts)
+ * - Allow multiple selection with @clack/prompts multiselect
  */
 export async function selectAgents(): Promise<string[] | null> {
   const spinner = p.spinner();
@@ -38,7 +38,7 @@ export async function selectAgents(): Promise<string[] | null> {
 }
 
 /**
- * インストールスコープ選択 UI
+ * Install scope selection UI.
  */
 export async function selectInstallScope(): Promise<boolean | null> {
   const scope = await p.select({
@@ -57,7 +57,7 @@ export async function selectInstallScope(): Promise<boolean | null> {
 }
 
 /**
- * エージェント名をフォーマット（ケバブケースを Title Case に）
+ * Format agent name (kebab-case to Title Case).
  */
 function formatAgentName(agent: string): string {
   return agent

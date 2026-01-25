@@ -1,9 +1,9 @@
-// skills.sh API レスポンス
+// skills.sh API response
 export interface Skill {
   id: string;
   name: string;
   installs: number;
-  topSource: string; // owner/repo 形式
+  topSource: string; // owner/repo format
 }
 
 export interface SkillsApiResponse {
@@ -11,29 +11,29 @@ export interface SkillsApiResponse {
   hasMore: boolean;
 }
 
-// ソートオプション
+// Sort options
 export type SortOption = 'all-time' | 'trending' | 'hot';
 
-// インストール結果
+// Install result
 export interface InstallResult {
-  skill: Skill | string; // Skill オブジェクトまたは owner/repo 文字列（非対話モード）
+  skill: Skill | string; // Skill object or owner/repo string (non-interactive mode)
   agent: string;
   success: boolean;
   error?: string;
 }
 
-// CLI オプション
+// CLI options
 export interface CliOptions {
-  skills?: string[]; // 非対話モード用
-  agents?: string[]; // 非対話モード用
-  yes: boolean; // 確認スキップ
+  skills?: string[]; // for non-interactive mode
+  agents?: string[]; // for non-interactive mode
+  yes: boolean; // skip confirmation
   sort: SortOption;
   global: boolean;
   search?: string;
   listAgents: boolean;
 }
 
-// fetch オプション
+// Fetch options
 export interface FetchOptions {
   timeout?: number;
   retries?: number;

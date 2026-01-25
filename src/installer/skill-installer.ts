@@ -5,10 +5,10 @@ import type { Skill, InstallResult } from '../types/index.js';
 import { getSkillName, getSkillSource } from '../utils/format.js';
 
 /**
- * スキルを一括インストール
- * - execa で npx -y add-skill@{VERSION} を実行
- * - 失敗しても他のインストールは継続
- * - 結果を収集して返却
+ * Install skills in bulk.
+ * - Run npx -y add-skill@{VERSION} via execa
+ * - Continue even if some installs fail
+ * - Collect and return results
  */
 export async function installSkills(
   skills: (Skill | string)[],
@@ -46,7 +46,7 @@ export async function installSkills(
 }
 
 /**
- * 単一スキルをインストール
+ * Install a single skill.
  */
 async function installSingleSkill(
   source: string,
@@ -54,8 +54,8 @@ async function installSingleSkill(
   isGlobal: boolean
 ): Promise<void> {
   const args = ['-y', `add-skill@${ADD_SKILL_VERSION}`, source, '-a', agent, '-y'];
-  // 最初の -y: npx の確認スキップ
-  // 最後の -y: add-skill の確認スキップ
+  // First -y: skip npx confirmation
+  // Last -y: skip add-skill confirmation
 
   if (isGlobal) {
     args.push('-g');
@@ -63,12 +63,12 @@ async function installSingleSkill(
 
   await execa('npx', args, {
     timeout: INSTALL_TIMEOUT,
-    stdio: 'pipe', // 出力をキャプチャ
+    stdio: 'pipe', // capture output
   });
 }
 
 /**
- * インストール結果を集計
+ * Summarize install results.
  */
 export function summarizeResults(results: InstallResult[]): {
   successful: InstallResult[];
@@ -80,18 +80,18 @@ export function summarizeResults(results: InstallResult[]): {
 
   let exitCode: number;
   if (failed.length === 0) {
-    exitCode = 0; // 全成功
+    exitCode = 0; // all succeeded
   } else if (successful.length === 0) {
-    exitCode = 2; // 全失敗
+    exitCode = 2; // all failed
   } else {
-    exitCode = 1; // 一部失敗
+    exitCode = 1; // partial failure
   }
 
   return { successful, failed, exitCode };
 }
 
 /**
- * インストール結果を表示
+ * Display install results.
  */
 export function displayResults(results: InstallResult[]): void {
   const { successful, failed } = summarizeResults(results);

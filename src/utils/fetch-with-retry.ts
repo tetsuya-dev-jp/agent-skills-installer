@@ -2,10 +2,10 @@ import { API_TIMEOUT, API_RETRIES, RETRY_DELAY } from '../constants.js';
 import type { FetchOptions } from '../types/index.js';
 
 /**
- * リトライ付き fetch
- * - AbortController でタイムアウト実装
- * - 指数バックオフでリトライ
- * - 5xx エラー時のみリトライ（4xx はリトライしない）
+ * Fetch with retries.
+ * - AbortController-based timeout
+ * - Exponential backoff
+ * - Retry on 5xx only (no retry on 4xx)
  */
 export async function fetchWithRetry(
   url: string,
@@ -28,12 +28,12 @@ export async function fetchWithRetry(
 
       clearTimeout(timeoutId);
 
-      // 4xx エラーはリトライしない
+      // Do not retry on 4xx errors.
       if (response.status >= 400 && response.status < 500) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
-      // 5xx エラーはリトライ
+      // Retry on 5xx errors.
       if (response.status >= 500) {
         lastError = new Error(`HTTP ${response.status}: ${response.statusText}`);
         if (attempt < maxRetries - 1) {
@@ -49,7 +49,7 @@ export async function fetchWithRetry(
       clearTimeout(timeoutId);
 
       if (error instanceof Error) {
-        // AbortError はタイムアウト
+        // AbortError indicates a timeout.
         if (error.name === 'AbortError') {
           lastError = new Error(`Request timeout after ${timeout}ms`);
         } else {
@@ -59,12 +59,12 @@ export async function fetchWithRetry(
         lastError = new Error('Unknown error');
       }
 
-      // 4xx エラーはリトライしない
+      // Do not retry on 4xx errors.
       if (lastError.message.startsWith('HTTP 4')) {
         throw lastError;
       }
 
-      // 最後の試行でなければリトライ
+      // Retry if this is not the last attempt.
       if (attempt < maxRetries - 1) {
         const delay = baseDelay * Math.pow(2, attempt);
         await sleep(delay);

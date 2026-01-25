@@ -2,9 +2,9 @@ import * as p from '@clack/prompts';
 import type { Skill } from '../types/index.js';
 
 /**
- * 検索キーワードでスキルをフィルタリング
- * - 名前、ID、ソースで検索
- * - 大文字小文字を区別しない
+ * Filter skills by search keyword.
+ * - Search by name, ID, and source
+ * - Case-insensitive
  */
 export function filterSkills(skills: Skill[], query: string): Skill[] {
   if (!query || !query.trim()) {
@@ -23,9 +23,9 @@ export function filterSkills(skills: Skill[], query: string): Skill[] {
 }
 
 /**
- * 検索付きスキル選択 UI
- * - 検索キーワード入力
- * - ローカルでフィルタリング
+ * Skill selection UI with search.
+ * - Prompt for search keyword
+ * - Filter locally
  */
 export async function searchAndSelectSkills(
   skills: Skill[]

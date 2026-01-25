@@ -17,14 +17,14 @@ import type { Skill, SortOption } from './types/index.js';
 const version = '1.0.0';
 
 /**
- * TTY かどうかを判定
+ * Check whether stdin/stdout are TTY.
  */
 function isTTY(): boolean {
   return Boolean(process.stdin.isTTY && process.stdout.isTTY);
 }
 
 /**
- * 対話モードを実行
+ * Run interactive mode.
  */
 async function runInteractiveMode(options: {
   sort: SortOption;
@@ -34,7 +34,7 @@ async function runInteractiveMode(options: {
   p.intro(chalk.bgCyan.black(' agent-skills-installer '));
 
   try {
-    // 1. スキル一覧を取得
+    // 1. Fetch skills list
     const spinner = p.spinner();
     spinner.start('Fetching skills from skills.sh...');
 
@@ -49,10 +49,10 @@ async function runInteractiveMode(options: {
       return EXIT_CODES.NETWORK_ERROR;
     }
 
-    // 2. 検索/フィルタリング
+    // 2. Search/filter
     let filteredSkills: Skill[];
     if (options.search) {
-      // コマンドラインで検索キーワードが指定された場合
+      // When search keyword is provided on the command line.
       filteredSkills = filterSkills(skills, options.search);
       if (filteredSkills.length === 0) {
         p.log.warn(`No skills found matching "${options.search}"`);
@@ -61,7 +61,7 @@ async function runInteractiveMode(options: {
       }
       p.log.info(`Found ${filteredSkills.length} skills matching "${options.search}"`);
     } else {
-      // インタラクティブ検索
+      // Interactive search
       const searchResult = await searchAndSelectSkills(skills);
       if (!searchResult) {
         p.cancel('Cancelled');
@@ -70,21 +70,21 @@ async function runInteractiveMode(options: {
       filteredSkills = searchResult.filtered;
     }
 
-    // 3. スキル選択
+    // 3. Select skills
     const selectedSkills = await selectSkills(filteredSkills);
     if (!selectedSkills || selectedSkills.length === 0) {
       p.cancel('No skills selected');
       return EXIT_CODES.SUCCESS;
     }
 
-    // 4. エージェント選択
+    // 4. Select agents
     const selectedAgents = await selectAgents();
     if (!selectedAgents || selectedAgents.length === 0) {
       p.cancel('No agents selected');
       return EXIT_CODES.SUCCESS;
     }
 
-    // 5. スコープ選択
+    // 5. Select install scope
     let isGlobal: boolean;
     if (options.global !== undefined) {
       isGlobal = options.global;
@@ -97,17 +97,17 @@ async function runInteractiveMode(options: {
       isGlobal = scope;
     }
 
-    // 6. 確認
+    // 6. Confirm
     const confirmed = await confirmInstallation(selectedSkills, selectedAgents, isGlobal);
     if (!confirmed) {
       p.cancel('Installation cancelled');
       return EXIT_CODES.SUCCESS;
     }
 
-    // 7. インストール実行
+    // 7. Run installation
     const results = await installSkills(selectedSkills, selectedAgents, isGlobal);
 
-    // 8. 結果表示
+    // 8. Show results
     displayResults(results);
     const { exitCode } = summarizeResults(results);
 
@@ -121,7 +121,7 @@ async function runInteractiveMode(options: {
 }
 
 /**
- * 非対話モードを実行
+ * Run non-interactive mode.
  */
 async function runNonInteractiveMode(options: {
   skills: string[];
@@ -129,7 +129,7 @@ async function runNonInteractiveMode(options: {
   global: boolean;
   yes: boolean;
 }): Promise<number> {
-  // 確認（--yes がなければエラー）
+  // Require --yes for non-interactive mode
   if (!options.yes) {
     console.error(
       chalk.red('Error: --yes is required in non-interactive mode')
@@ -143,10 +143,10 @@ async function runNonInteractiveMode(options: {
   console.log(`Scope: ${options.global ? 'Global' : 'Project'}`);
   console.log();
 
-  // インストール実行
+  // Run installation
   const results = await installSkills(options.skills, options.agents, options.global);
 
-  // 結果表示
+  // Show results
   displayResults(results);
   const { exitCode } = summarizeResults(results);
 
@@ -154,7 +154,7 @@ async function runNonInteractiveMode(options: {
 }
 
 /**
- * エージェント一覧を表示
+ * List available agents.
  */
 async function listAgents(): Promise<number> {
   const spinner = p.spinner();
@@ -179,7 +179,7 @@ async function listAgents(): Promise<number> {
   }
 }
 
-// CLI 定義
+// CLI definition
 program
   .name('agent-skills-installer')
   .description('Browse and install skills from skills.sh interactively')
@@ -192,15 +192,15 @@ program
   .option('-y, --yes', 'Skip confirmation prompt')
   .option('--list-agents', 'List available agents')
   .action(async (opts) => {
-    // 優先順位 1: --help / --version は commander が処理
+    // Priority 1: --help / --version handled by commander
 
-    // 優先順位 2: --list-agents
+    // Priority 2: --list-agents
     if (opts.listAgents) {
       const exitCode = await listAgents();
       process.exit(exitCode);
     }
 
-    // オプション解析
+    // Parse options
     const sort = opts.sort as SortOption;
     const isGlobal = opts.global ?? false;
     const skills = opts.skills ? opts.skills.split(',').map((s: string) => s.trim()) : undefined;
@@ -208,9 +208,9 @@ program
     const yes = opts.yes ?? false;
     const search = opts.search;
 
-    // 優先順位 3: 非 TTY 時
+    // Priority 3: non-TTY
     if (!isTTY()) {
-      // 必須オプションチェック
+      // Required options check
       if (!skills || !agents || !yes) {
         console.error(
           chalk.red(
@@ -229,10 +229,10 @@ program
       process.exit(exitCode);
     }
 
-    // 優先順位 4: TTY 時（対話モード）
-    // --skills と --agents が両方指定されている場合は非対話モード
+    // Priority 4: TTY (interactive)
+    // If both --skills and --agents are provided, use non-interactive flow.
     if (skills && agents) {
-      // 確認がなければ対話的に確認
+      // If --yes is missing, confirm interactively.
       if (!yes) {
         p.intro(chalk.bgCyan.black(' agent-skills-installer '));
         const confirmed = await confirmInstallation(skills, agents, isGlobal);
@@ -249,7 +249,7 @@ program
       process.exit(exitCode);
     }
 
-    // 対話モード
+    // Interactive mode
     const exitCode = await runInteractiveMode({
       sort,
       search,

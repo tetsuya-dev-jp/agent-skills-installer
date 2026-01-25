@@ -3,9 +3,9 @@ import type { Skill } from '../types/index.js';
 import { formatSkillOption } from '../utils/format.js';
 
 /**
- * スキル選択 UI
- * - multiselect で複数選択
- * - インストール数をフォーマット表示
+ * Skill selection UI.
+ * - Allow multiple selections via multiselect
+ * - Format install counts in labels
  */
 export async function selectSkills(skills: Skill[]): Promise<Skill[] | null> {
   if (skills.length === 0) {
@@ -36,7 +36,7 @@ export async function selectSkills(skills: Skill[]): Promise<Skill[] | null> {
 }
 
 /**
- * 確認プロンプト
+ * Confirmation prompt.
  */
 export async function confirmInstallation(
   skills: (Skill | string)[],

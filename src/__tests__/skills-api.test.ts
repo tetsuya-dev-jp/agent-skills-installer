@@ -114,10 +114,10 @@ describe('skills-api', () => {
     it('should stop at MAX_PAGES', async () => {
       const mockPage: SkillsApiResponse = {
         skills: [{ id: 'skill', name: 'Skill', installs: 100, topSource: 'owner/repo' }],
-        hasMore: true, // 常に true
+        hasMore: true, // always true
       };
 
-      // 各呼び出しで新しい Response を返す
+      // Return a new Response for each call
       vi.spyOn(global, 'fetch').mockImplementation(() =>
         Promise.resolve(new Response(JSON.stringify(mockPage), { status: 200 }))
       );

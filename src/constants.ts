@@ -1,20 +1,20 @@
-// add-skill のバージョンを一元管理
-// agents.ts と skill-installer.ts で共有
+// Centralized add-skill version used across modules.
+// Shared by agents.ts and skill-installer.ts.
 export const ADD_SKILL_VERSION = '1.0.0';
 
-// API 設定
+// API settings
 export const SKILLS_API_BASE = 'https://skills.sh/api/skills';
-export const API_TIMEOUT = 10000; // 10秒
+export const API_TIMEOUT = 10000; // 10 seconds
 export const API_RETRIES = 3;
-export const RETRY_DELAY = 1000; // 1秒
+export const RETRY_DELAY = 1000; // 1 second
 
-// ページング上限
+// Pagination limit
 export const MAX_PAGES = 10;
 
-// インストールタイムアウト
-export const INSTALL_TIMEOUT = 60000; // 60秒
+// Install timeout
+export const INSTALL_TIMEOUT = 60000; // 60 seconds
 
-// フォールバックエージェント一覧
+// Fallback agent list
 export const FALLBACK_AGENTS = [
   'claude-code',
   'cursor',
@@ -28,7 +28,7 @@ export const FALLBACK_AGENTS = [
   'aider',
 ] as const;
 
-// 終了コード
+// Exit codes
 export const EXIT_CODES = {
   SUCCESS: 0,
   PARTIAL_FAILURE: 1,

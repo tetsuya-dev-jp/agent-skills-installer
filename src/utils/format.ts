@@ -1,9 +1,9 @@
 import type { Skill } from '../types/index.js';
 
 /**
- * インストール数をフォーマット
- * 1000 以上: 66.0k, 1.5k のように k 表記
- * 1000 未満: そのまま表示
+ * Format install counts.
+ * 1000+: show in k (e.g., 66.0k, 1.5k)
+ * <1000: show as-is
  */
 export function formatInstalls(count: number): string {
   if (count >= 1000) {
@@ -13,7 +13,7 @@ export function formatInstalls(count: number): string {
 }
 
 /**
- * スキル選択 UI 用のフォーマット
+ * Formatting for the skill selection UI.
  */
 export function formatSkillOption(skill: Skill): { label: string; hint: string } {
   return {
@@ -23,14 +23,14 @@ export function formatSkillOption(skill: Skill): { label: string; hint: string }
 }
 
 /**
- * スキル名を取得（Skill オブジェクトまたは文字列から）
+ * Get the skill name (from Skill object or string).
  */
 export function getSkillName(skill: Skill | string): string {
   return typeof skill === 'string' ? skill : skill.name;
 }
 
 /**
- * スキルソースを取得（Skill オブジェクトまたは文字列から）
+ * Get the skill source (from Skill object or string).
  */
 export function getSkillSource(skill: Skill | string): string {
   return typeof skill === 'string' ? skill : skill.topSource;

@@ -1,24 +1,24 @@
 import { execa } from 'execa';
 import { ADD_SKILL_VERSION, FALLBACK_AGENTS } from '../constants.js';
 
-// エージェントキャッシュ
+// Agent cache
 let cachedAgents: string[] | null = null;
 
 /**
- * add-skill から対応エージェント一覧を動的取得
- * - npx -y add-skill@{VERSION} -l から取得
- * - パース失敗時はフォールバック（主要 10 種）
- * - キャッシュして再利用（同一セッション内）
+ * Fetch available agents dynamically from add-skill.
+ * - Run npx -y add-skill@{VERSION} -l
+ * - Fall back on parse failure (top 10)
+ * - Cache within the session
  */
 export async function fetchAvailableAgents(): Promise<string[]> {
-  // キャッシュがあればそれを返す
+  // Return cached agents when available.
   if (cachedAgents) {
     return cachedAgents;
   }
 
   try {
     const { stdout } = await execa('npx', ['-y', `add-skill@${ADD_SKILL_VERSION}`, '-l'], {
-      timeout: 30000, // 30秒タイムアウト
+      timeout: 30000, // 30 seconds
     });
 
     const agents = parseAgentList(stdout);
@@ -28,35 +28,35 @@ export async function fetchAvailableAgents(): Promise<string[]> {
       return agents;
     }
   } catch {
-    // パース失敗時はフォールバック
+    // Fall back on parse failure.
   }
 
-  // フォールバック
+  // Fallback
   cachedAgents = [...FALLBACK_AGENTS];
   return cachedAgents;
 }
 
 /**
- * add-skill の出力からエージェント一覧をパース
+ * Parse agents from add-skill output.
  */
 function parseAgentList(output: string): string[] {
   const agents: string[] = [];
   const lines = output.split('\n');
 
   for (const line of lines) {
-    // エージェント名を抽出（様々なフォーマットに対応）
+    // Extract agent name (handle multiple formats).
     const trimmed = line.trim();
 
-    // 空行やヘッダーをスキップ
+    // Skip empty lines and headers.
     if (!trimmed || trimmed.startsWith('Available') || trimmed.startsWith('Supported')) {
       continue;
     }
 
-    // "- agent-name" または "  agent-name" 形式
+    // "- agent-name" or "  agent-name" formats
     const match = trimmed.match(/^[-*]?\s*(\S+)/);
     if (match) {
       const agent = match[1].toLowerCase();
-      // 有効なエージェント名かチェック（英数字とハイフンのみ）
+      // Validate agent name (alphanumeric and hyphen only).
       if (/^[a-z0-9-]+$/.test(agent) && agent.length > 1) {
         agents.push(agent);
       }
@@ -67,14 +67,14 @@ function parseAgentList(output: string): string[] {
 }
 
 /**
- * キャッシュをクリア（テスト用）
+ * Clear cache (for tests).
  */
 export function clearAgentCache(): void {
   cachedAgents = null;
 }
 
 /**
- * フォールバックエージェント一覧を取得
+ * Get fallback agent list.
  */
 export function getFallbackAgents(): readonly string[] {
   return FALLBACK_AGENTS;

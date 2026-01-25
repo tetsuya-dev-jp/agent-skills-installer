@@ -41,14 +41,14 @@ describe('CLI', () => {
           reject: false,
           env: {
             ...process.env,
-            // 非 TTY を強制
+            // Force non-TTY
             FORCE_COLOR: '0',
           },
           stdin: 'pipe',
         }
       );
 
-      // stdin を閉じて非 TTY をシミュレート
+      // Close stdin to simulate non-TTY
       expect(result.exitCode).toBe(3);
     });
 

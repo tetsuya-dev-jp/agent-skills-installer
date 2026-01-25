@@ -3,9 +3,9 @@ import { fetchWithRetry } from '../utils/fetch-with-retry.js';
 import type { Skill, SkillsApiResponse, SortOption } from '../types/index.js';
 
 /**
- * skills.sh API からスキル一覧を取得
- * - ページング対応: hasMore が true の間、次ページを取得
- * - 上限: 最大 10 ページ（約 500 スキル）
+ * Fetch all skills from skills.sh API.
+ * - Pagination: fetch next page while hasMore is true
+ * - Limit: up to 10 pages (~500 skills)
  */
 export async function fetchAllSkills(sort?: SortOption): Promise<Skill[]> {
   const allSkills: Skill[] = [];
@@ -26,7 +26,7 @@ export async function fetchAllSkills(sort?: SortOption): Promise<Skill[]> {
 }
 
 /**
- * skills.sh API から単一ページのスキル一覧を取得
+ * Fetch a single page of skills from skills.sh API.
  */
 export async function fetchSkillsPage(
   sort?: SortOption,
@@ -38,7 +38,7 @@ export async function fetchSkillsPage(
 }
 
 /**
- * API URL を構築
+ * Build API URL.
  */
 function buildUrl(sort?: SortOption, page?: number): string {
   const url = new URL(SKILLS_API_BASE);
@@ -48,7 +48,7 @@ function buildUrl(sort?: SortOption, page?: number): string {
   } else if (sort === 'hot') {
     url.searchParams.set('sort', 'hot');
   }
-  // 'all-time' はデフォルトなのでパラメータ不要
+  // 'all-time' is the default, no param needed.
 
   if (page && page > 1) {
     url.searchParams.set('page', String(page));

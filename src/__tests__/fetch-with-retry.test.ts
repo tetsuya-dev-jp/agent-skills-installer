@@ -56,7 +56,7 @@ describe('fetchWithRetry', () => {
       retryDelay: 100,
     });
 
-    // 最初のリトライ遅延を進める
+    // Advance the first retry delay
     await vi.advanceTimersByTimeAsync(100);
 
     const response = await responsePromise;
@@ -66,9 +66,9 @@ describe('fetchWithRetry', () => {
   });
 
   it('should throw after all retries fail', async () => {
-    vi.useRealTimers(); // このテストでは real timers を使用
+    vi.useRealTimers(); // Use real timers for this test
 
-    // 各呼び出しで新しい Response を返す
+    // Return a new Response for each call
     vi.spyOn(global, 'fetch').mockImplementation(() =>
       Promise.resolve(
         new Response('Server Error', {
@@ -81,7 +81,7 @@ describe('fetchWithRetry', () => {
     await expect(
       fetchWithRetry('https://example.com/api', {
         retries: 2,
-        retryDelay: 10, // 短いディレイ
+        retryDelay: 10, // short delay
       })
     ).rejects.toThrow('HTTP 500: Internal Server Error');
 
