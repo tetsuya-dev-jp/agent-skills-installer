@@ -67,7 +67,7 @@
     "prettier": "^3.8.1",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
-    "vitest": "^2.1.9"
+    "vitest": "^4.1.0"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js,jsx}": [
