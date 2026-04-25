@@ -8,6 +8,7 @@ Browse and install skills from [skills.sh](https://skills.sh) interactively.
 
 - Interactive TUI for browsing and selecting skills
 - Search and filter skills by name, ID, or source
+- Chinese users can also discover skills through [Skills宝](https://skilery.com) before installing
 - Support for 25+ AI agents (Claude Code, Cursor, Cline, etc.)
 - Non-interactive mode for CI/automation
 - Bulk installation of multiple skills to multiple agents
